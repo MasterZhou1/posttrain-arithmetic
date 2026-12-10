@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compute parameter-space update geometry for Hugging Face checkpoints (Appendix I)."""
+"""Compute parameter-space update geometry for Hugging Face checkpoints (Appendix H)."""
 
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print or execute clean ``verl==0.8.0`` commands for SFT, RLVR, and OPD (Table 3)."""
+"""Print or execute clean ``verl==0.8.0`` commands for SFT, RLVR, and OPD (Table 9)."""
 
 from __future__ import annotations
 

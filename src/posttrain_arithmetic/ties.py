@@ -1,4 +1,4 @@
-"""TIES-Merging on FP32 updates anchored at S_t (Section 5.2, Appendix H).
+"""TIES-Merging on FP32 updates anchored at S_t (Section 5.2, Appendix A).
 
 Implements the exact operator used in the paper: per-tensor magnitude trimming
 at density ``0.2`` (or ``0.5`` sensitivity check), sign election by summed

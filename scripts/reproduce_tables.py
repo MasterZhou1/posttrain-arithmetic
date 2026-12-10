@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Reproduce the paper's main and appendix LaTeX tables from sanitized JSON data.
 
-Emits Table 1 (0.6B trajectory), Table 2 (1.7B & 8B composition), Table 13
-(0.6B per-cell accuracy), Table 16 (stratum weights/acquisition/retention),
-Table 17 (4B boundary case), and Appendix K Tables 18–22 into ``out/tables/``.
+Emits Table 2 (0.6B RLVR trajectory), Table 3 (1.7B & 8B composition),
+Section 6 Tables 4–8 (fixed-margin regression, multi-lineage spread,
+sampled pass probabilities, equal-compute soups, cross-domain code update),
+Table 18 (stratum weights/acquisition/retention), and Table 21 (4B boundary
+case) into ``out/tables/``.
 """
 
 from __future__ import annotations
@@ -16,7 +18,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PAPER = ROOT / "data" / "paper_results.json"
-DEFAULT_REB = ROOT / "data" / "rebuttal_checks.json"
+DEFAULT_GEN = ROOT / "data" / "generality_checks.json"
 DEFAULT_OUT = ROOT / "out" / "tables"
 
 
@@ -38,7 +40,7 @@ def _bold_max_same_size(vals: list[float | None]) -> list[str]:
     return out
 
 
-def build_table1_main_stage(paper: dict) -> str:
+def build_table2_main_stage(paper: dict) -> str:
     t06 = paper["trajectory_0p6b"]
     ties = paper["ties_0p6b"]
     big = paper["larger_teacher_1p7b_to_0p6b"]
@@ -77,7 +79,7 @@ def build_table1_main_stage(paper: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def build_table2_composition(paper: dict, sizes: tuple[str, ...]) -> str:
+def build_table3_composition(paper: dict, sizes: tuple[str, ...]) -> str:
     comp = paper["composition_mature"]
     has_peer = "4B" not in sizes
     cols = "@{}ll cc ccccc c@{}" if has_peer else "@{}ll cc ccccc@{}"
@@ -121,7 +123,7 @@ def build_table2_composition(paper: dict, sizes: tuple[str, ...]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def build_table16_strata(paper: dict) -> str:
+def build_table18_strata(paper: dict) -> str:
     t06 = paper["trajectory_0p6b"]
     cols = [(K, lin, pn) for K in ("516", "2064", "4128") for lin in ("L1", "L2") for pn in ("E_in", "E_ext")]
     lines = [
@@ -157,11 +159,11 @@ def build_table16_strata(paper: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def build_appendix_k_tables(reb: dict) -> dict[str, str]:
+def build_section6_tables(gen: dict) -> dict[str, str]:
     out: dict[str, str] = {}
 
-    # Table 18: fixed-margin regression
-    t18 = [
+    # Table 4: fixed-margin regression (Sec. 6.1)
+    t4 = [
         r"\begin{table}[htbp]",
         r"\centering\scriptsize",
         r"\begin{tabular}{@{}lccccc@{}}",
@@ -170,19 +172,19 @@ def build_appendix_k_tables(reb: dict) -> dict[str, str]:
         r"\midrule",
     ]
     for sz in ("0.6B", "1.7B", "8B"):
-        a = reb["fixed_margin_regression"][sz]["E_in"]
-        b = reb["fixed_margin_regression"][sz]["E_ext"]
-        t18.append(
+        a = gen["fixed_margin_regression"][sz]["E_in"]
+        b = gen["fixed_margin_regression"][sz]["E_ext"]
+        t4.append(
             f"{sz} & {a['n_directions']} & "
             f"${a['late_minus_early_pp']:.1f}$ [${a['late_ci_95_pp'][0]:.1f}$, ${a['late_ci_95_pp'][1]:.1f}$] & "
             f"${b['late_minus_early_pp']:.1f}$ [${b['late_ci_95_pp'][0]:.1f}$, ${b['late_ci_95_pp'][1]:.1f}$] & "
             f"${a['gain_per_margin_point']:.2f}$ & ${b['gain_per_margin_point']:.2f}$ \\\\"
         )
-    t18 += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
-    out["tab_reb_margin.tex"] = "\n".join(t18) + "\n"
+    t4 += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    out["tab_gen_margin.tex"] = "\n".join(t4) + "\n"
 
-    # Table 19: spread across lineages
-    t19 = [
+    # Table 5: spread across lineages (Sec. 6.1)
+    t5 = [
         r"\begin{table}[htbp]",
         r"\centering\scriptsize",
         r"\begin{tabular}{@{}llccccc@{}}",
@@ -194,14 +196,14 @@ def build_appendix_k_tables(reb: dict) -> dict[str, str]:
         for pn, plab in (("E_in", r"$\mathcal{E}_{\mathrm{in}}$"), ("E_ext", r"$\mathcal{E}_{\mathrm{ext}}$")):
             cells = []
             for K in ("0", "516", "1032", "2064", "4128"):
-                gs = [r["gain_pp"] for r in reb["full_source_spread"][sz][pn][K]]
+                gs = [r["gain_pp"] for r in gen["full_source_spread"][sz][pn][K]]
                 cells.append(f"${np.mean(gs):.1f}$ [${min(gs):.1f}$, ${max(gs):.1f}$]")
-            t19.append(f"{sz if pn == 'E_in' else ''} & {plab} & " + " & ".join(cells) + r" \\")
-    t19 += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
-    out["tab_reb_spread.tex"] = "\n".join(t19) + "\n"
+            t5.append(f"{sz if pn == 'E_in' else ''} & {plab} & " + " & ".join(cells) + r" \\")
+    t5 += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    out["tab_gen_spread.tex"] = "\n".join(t5) + "\n"
 
-    # Table 20: pass@1, pass@16, mean p(1-p) for L1 on E_in
-    t20 = [
+    # Table 6: pass@1, pass@16, mean p(1-p) for L1 on E_in (Sec. 6.2)
+    t6 = [
         r"\begin{table}[htbp]",
         r"\centering\scriptsize",
         r"\begin{tabular}{@{}llccccc@{}}",
@@ -210,15 +212,15 @@ def build_appendix_k_tables(reb: dict) -> dict[str, str]:
         r"\midrule",
     ]
     for sz in ("0.6B", "1.7B"):
-        d = reb["sampled_pass_probabilities"][sz]["E_in"]["L1"]
-        t20.append(f"{sz} & pass@1 & " + " & ".join(f"${d[K]['pass_at_1_pp']:.1f}$" for K in ("0", "516", "1032", "2064", "4128")) + r" \\")
-        t20.append(" & pass@16 & " + " & ".join(f"${d[K]['pass_at_16_pp']:.1f}$" for K in ("0", "516", "1032", "2064", "4128")) + r" \\")
-        t20.append(r" & mean $p_x(1-p_x)$ & " + " & ".join(f"${d[K]['mean_p_1_minus_p']:.3f}$" for K in ("0", "516", "1032", "2064", "4128")) + r" \\")
-    t20 += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
-    out["tab_reb_passk.tex"] = "\n".join(t20) + "\n"
+        d = gen["sampled_pass_probabilities"][sz]["E_in"]["L1"]
+        t6.append(f"{sz} & pass@1 & " + " & ".join(f"${d[K]['pass_at_1_pp']:.1f}$" for K in ("0", "516", "1032", "2064", "4128")) + r" \\")
+        t6.append(" & pass@16 & " + " & ".join(f"${d[K]['pass_at_16_pp']:.1f}$" for K in ("0", "516", "1032", "2064", "4128")) + r" \\")
+        t6.append(r" & mean $p_x(1-p_x)$ & " + " & ".join(f"${d[K]['mean_p_1_minus_p']:.3f}$" for K in ("0", "516", "1032", "2064", "4128")) + r" \\")
+    t6 += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    out["tab_gen_passk.tex"] = "\n".join(t6) + "\n"
 
-    # Table 21: equal-compute soups (K=2064 vs single K=4128)
-    t21 = [
+    # Table 7: equal-compute two-run model soups (K=2064 vs single K=4128; Sec. 6.3)
+    t7 = [
         r"\begin{table}[htbp]",
         r"\centering\scriptsize",
         r"\begin{tabular}{@{}lccc@{}}",
@@ -231,20 +233,20 @@ def build_appendix_k_tables(reb: dict) -> dict[str, str]:
         for pn in ("E_in", "E_ext"):
             vals[pn] = [
                 r["gain_pp"]
-                for r in reb["equal_compute_soups"]
+                for r in gen["equal_compute_soups"]
                 if r["size"] == sz and r["K"] == 2064 and r["eval_set"] == pn and "@" not in r["comparator"]
             ]
-        t21.append(
+        t7.append(
             f"{sz} & {len(vals['E_in'])} & "
             f"${np.mean(vals['E_in']):.1f}$ [${min(vals['E_in']):.1f}$, ${max(vals['E_in']):.1f}$] & "
             f"${np.mean(vals['E_ext']):.1f}$ [${min(vals['E_ext']):.1f}$, ${max(vals['E_ext']):.1f}$] \\\\"
         )
-    t21 += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
-    out["tab_reb_soup.tex"] = "\n".join(t21) + "\n"
+    t7 += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    out["tab_gen_soup.tex"] = "\n".join(t7) + "\n"
 
-    # Table 22: cross-domain code update
-    cd = reb["cross_domain_code_1p7b"]
-    t22 = [
+    # Table 8: cross-domain code update (Sec. 6.3)
+    cd = gen["cross_domain_code_1p7b"]
+    t8 = [
         r"\begin{table}[htbp]",
         r"\centering\scriptsize",
         r"\begin{tabular}{@{}lccccc@{}}",
@@ -252,36 +254,36 @@ def build_appendix_k_tables(reb: dict) -> dict[str, str]:
         r"Gain & $K=0$ & $K=516$ & $K=1032$ & $K=2064$ & $K=4128$ \\",
         r"\midrule",
     ]
-    t22.append(
+    t8.append(
         "Code pass rate, code update & "
         + " & ".join(f"${cd['code_pass_rate']['L1'][K]['gain_pp']:.1f}$\\,/\\,${cd['code_pass_rate']['L2'][K]['gain_pp']:.1f}$" for K in ("0", "516", "1032", "2064", "4128"))
         + r" \\"
     )
-    t22.append(
+    t8.append(
         r"$\mathcal{E}_{\mathrm{in}}$, code update & "
         + " & ".join(f"${cd['math_E_in']['L1'][K]['gain_pp']:.1f}$\\,/\\,${cd['math_E_in']['L2'][K]['gain_pp']:.1f}$" for K in ("0", "516", "1032", "2064", "4128"))
         + r" \\"
     )
-    t22.append(
+    t8.append(
         r"$\mathcal{E}_{\mathrm{in}}$, same-task update & "
         + " & ".join(f"${cd['same_task_math_E_in']['L1'][K]:.1f}$\\,/\\,${cd['same_task_math_E_in']['L2'][K]:.1f}$" for K in ("0", "516", "1032", "2064", "4128"))
         + r" \\"
     )
-    t22 += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
-    out["tab_reb_code.tex"] = "\n".join(t22) + "\n"
+    t8 += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    out["tab_gen_code.tex"] = "\n".join(t8) + "\n"
     return out
 
 
-def generate_all(paper_path: Path, reb_path: Path, out_dir: Path) -> list[Path]:
+def generate_all(paper_path: Path, gen_path: Path, out_dir: Path) -> list[Path]:
     paper = json.loads(paper_path.read_text())
-    reb = json.loads(reb_path.read_text())
+    gen = json.loads(gen_path.read_text())
     out_dir.mkdir(parents=True, exist_ok=True)
     tables = {
-        "tab_main_stage.tex": build_table1_main_stage(paper),
-        "tab_composition.tex": build_table2_composition(paper, ("1.7B", "8B")),
-        "tab_composition_4b.tex": build_table2_composition(paper, ("4B",)),
-        "tab_stages.tex": build_table16_strata(paper),
-        **build_appendix_k_tables(reb),
+        "tab_main_stage.tex": build_table2_main_stage(paper),
+        "tab_composition.tex": build_table3_composition(paper, ("1.7B", "8B")),
+        "tab_composition_4b.tex": build_table3_composition(paper, ("4B",)),
+        "tab_stages.tex": build_table18_strata(paper),
+        **build_section6_tables(gen),
     }
     written: list[Path] = []
     for name, body in tables.items():
@@ -294,10 +296,10 @@ def generate_all(paper_path: Path, reb_path: Path, out_dir: Path) -> list[Path]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--paper-data", type=Path, default=DEFAULT_PAPER)
-    parser.add_argument("--rebuttal-data", type=Path, default=DEFAULT_REB)
+    parser.add_argument("--generality-data", type=Path, default=DEFAULT_GEN)
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT)
     args = parser.parse_args()
-    written = generate_all(args.paper_data, args.rebuttal_data, args.out_dir)
+    written = generate_all(args.paper_data, args.generality_data, args.out_dir)
     for p in written:
         print(f"wrote {p}")
 

@@ -1,8 +1,8 @@
 """Problem-level stratum decomposition, bootstrap inference, and pass@k statistics.
 
 Implements Definition 2, Proposition 1 (Equations 4–5), paired problem-level
-bootstrap intervals (Appendix I), direction-clustered fixed-margin OLS regression
-(Appendix K), and unbiased pass@k / p_x(1 - p_x) estimators (Appendix K).
+bootstrap intervals (Appendix H), direction-clustered fixed-margin OLS regression
+(Section 6.1), and unbiased pass@k / p_x(1 - p_x) estimators (Section 6.2).
 """
 
 from __future__ import annotations
@@ -147,7 +147,7 @@ def cluster_bootstrap_ols(
     n_draws: int = 2000,
     seed: int = 0,
 ) -> dict[str, dict[str, float]]:
-    """Regress addition gain on late-recipient indicator and margin with direction-cluster bootstrap (Table 18)."""
+    """Regress addition gain on late-recipient indicator and margin with direction-cluster bootstrap (Table 4)."""
     y = np.asarray(gains_pp, dtype=np.float64)
     x_late = np.asarray(late_indicator, dtype=np.float64)
     x_margin = np.asarray(margins_pp, dtype=np.float64)
@@ -190,7 +190,7 @@ def estimate_pass_at_k(n_samples: int, n_correct: int, k: int) -> float:
 
 
 def unbiased_p_one_minus_p(n_samples: int, n_correct: int) -> float:
-    """Unbiased estimator of ``p_x (1 - p_x)`` from ``n >= 2`` i.i.d. rollouts (Table 20)."""
+    """Unbiased estimator of ``p_x (1 - p_x)`` from ``n >= 2`` i.i.d. rollouts (Table 6)."""
     if n_samples < 2 or not (0 <= n_correct <= n_samples):
         raise ValueError(f"invalid arguments: n={n_samples}, c={n_correct}")
     return (n_correct * (n_samples - n_correct)) / (n_samples * (n_samples - 1))

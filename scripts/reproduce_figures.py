@@ -201,7 +201,7 @@ def generate_all(data_path: Path, out_dir: Path, png_dir: Path | None = None) ->
     ctrl = data["scale_controls_0p6b"]
     ties = data["ties_0p6b"]
     big = data["larger_teacher_1p7b_to_0p6b"]
-    arms = data["mature_distillation_arms_0p6b"]
+    variants = data["mature_distillation_variants_0p6b"]
 
     out_dir.mkdir(parents=True, exist_ok=True)
     if png_dir is not None:
@@ -606,15 +606,15 @@ def generate_all(data_path: Path, out_dir: Path, png_dir: Path | None = None) ->
     fig.tight_layout(w_pad=0.7, rect=(0, 0, 0.875, 1))
     save(fig, "fig5_dynamics")
 
-    # ---- Fig. 6 (appendix): four online arms on mature 0.6B recipients
-    arm_specs = (("peer", BLUE, "peer teacher"), ("self", GREY, "self-teacher"), ("positive_only", PURPLE, "positive-only"), ("random_deletion", ORANGE, "random deletion"))
+    # ---- Fig. 5 (appendix F): four distillation variants on mature 0.6B recipients
+    variant_specs = (("peer", BLUE, "peer teacher"), ("self", GREY, "self-teacher"), ("positive_only", PURPLE, "positive-only"), ("random_deletion", ORANGE, "random deletion"))
     fig, axes = plt.subplots(2, 3, figsize=(7.2, 2.9), sharex=True)
     for r_, lin in enumerate(("L1", "L2")):
         for c_, (m, yl) in enumerate([("overall", "overall"), ("recipient_only", "recipient-only"), ("teacher_only", "teacher-only")]):
             ax = axes[r_, c_]
-            for arm, col, _ in arm_specs:
+            for variant, col, _ in variant_specs:
                 for pn, sty in (("E_in", S1), ("E_ext", S2)):
-                    pts = arms[lin][pn][arm][m]
+                    pts = variants[lin][pn][variant][m]
                     ax.plot([p["collection"] for p in pts], [p["accuracy_pp"] for p in pts], color=col, **sty)
             ax.set_ylabel("Accuracy (%)")
             ax.set_xticks([0, 129, 258, 387, 516])
@@ -623,7 +623,7 @@ def generate_all(data_path: Path, out_dir: Path, png_dir: Path | None = None) ->
             panel(ax, "abcdef"[r_ * 3 + c_], f"Lin. {r_ + 1} recipient, {yl}")
     bottom_legend(
         fig,
-        [Line2D([], [], color=c, lw=1.6, label=l) for _, c, l in arm_specs]
+        [Line2D([], [], color=c, lw=1.6, label=l) for _, c, l in variant_specs]
         + [Line2D([], [], color=INK, **S1, label="$\\mathcal{E}_{\\mathrm{in}}$"), Line2D([], [], color=INK, **S2, label="$\\mathcal{E}_{\\mathrm{ext}}$")],
         y=-0.01,
         ncol=6,

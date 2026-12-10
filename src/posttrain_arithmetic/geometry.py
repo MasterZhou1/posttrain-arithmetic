@@ -1,4 +1,4 @@
-"""Parameter-space update geometry (Appendix I, Tables 18–20).
+"""Parameter-space update geometry (Appendix H, Tables 22–24).
 
 Computes effective support ``P_eff / N = (sum delta^2)^2 / (N * sum delta^4)``,
 RMS magnitude, embedding energy share, pairwise and per-layer cosines, and
@@ -107,7 +107,7 @@ def per_layer_cosines(
 def update_summary(
     deltas: Mapping[str, torch.Tensor], *, tied_embeddings: bool = True
 ) -> dict[str, float]:
-    """Return L2 norm, RMS, effective support (%), and embedding energy share (Table 19)."""
+    """Return L2 norm, RMS, effective support (%), and embedding energy share (Table 23)."""
     keys = _canonical_keys(deltas, tied_embeddings=tied_embeddings)
     n_total = 0
     s2_parts: list[float] = []
@@ -144,10 +144,10 @@ def basis_coordinates(
     *,
     tied_embeddings: bool = True,
 ) -> dict[str, Any]:
-    """Project ``y = theta - S_t`` onto ``span(Delta^R_t, Delta^R_s, S_s - S_t)`` (Appendix I).
+    """Project ``y = theta - S_t`` onto ``span(Delta^R_t, Delta^R_s, S_s - S_t)`` (Appendix H).
 
     Returns least-squares coefficients ``(a, b, c)``, residual energy fraction,
-    Gram condition number, and normalized distances ``D_sum``, ``D_ported``, ``D_teacher``.
+    Gram condition number, and normalized distances ``D_sum``, ``D_transferred``, ``D_teacher``.
     """
     keys = _canonical_keys(offset_y, tied_embeddings=tied_embeddings)
     vecs = (own_delta, source_delta, sft_diff)
@@ -174,11 +174,11 @@ def basis_coordinates(
     cond = float(np.linalg.cond(G))
 
     # Normalized Euclidean distances D_Q = ||theta - Q|| / ||Q - R_t||
-    # In basis coordinates: R_t=(1,0,0), sum=(1,1,0), ported=(0,1,0), teacher=(0,1,1).
+    # In basis coordinates: R_t=(1,0,0), sum=(1,1,0), transferred=(0,1,0), teacher=(0,1,1).
     start = np.array([1.0, 0.0, 0.0])
     refs = {
         "D_sum": np.array([1.0, 1.0, 0.0]),
-        "D_ported": np.array([0.0, 1.0, 0.0]),
+        "D_transferred": np.array([0.0, 1.0, 0.0]),
         "D_teacher": np.array([0.0, 1.0, 1.0]),
     }
     distances: dict[str, float] = {}

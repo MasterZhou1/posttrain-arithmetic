@@ -1,13 +1,13 @@
-"""verl==0.8.0 OPD patches: current-batch normalization & token-advantage arms.
+"""verl==0.8.0 OPD patches: current-batch normalization & token-advantage variants.
 
-Implements the two OPD interventions described in Appendix A and Appendix I:
+Implements the two OPD interventions described in Appendix A and Appendix H:
 1. ``install_normalization_patch()`` refreshes ``config.global_batch_info`` on
    every microbatch so the first microbatch on each actor rank uses current-step
    token normalization rather than stale statistics from the previous step.
 2. ``transform_opd_advantages()`` / ``install_signal_patch()`` implements the
-   three distillation arms of Section 4.3 and Appendix F:
+   three distillation variants of Section 4.3 and Appendix F:
    - ``"full"``: standard sampled-token OPD advantage ``log pi_T - log pi_theta``;
-   - ``"positive"``: zeroes negative token advantages (positive-only arm);
+   - ``"positive"``: zeroes negative token advantages (positive-only variant);
    - ``"matched_random"``: drops tokens at random within 16 magnitude-rank bins
      matching the positive-only token count per bin (random-deletion control).
 """

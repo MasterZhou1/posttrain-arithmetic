@@ -156,6 +156,7 @@ def test_geometry_and_basis_projection():
     assert math.isclose(coords["b_source"], 0.3, abs_tol=1e-5)
     assert math.isclose(coords["c_sft_diff"], 0.1, abs_tol=1e-5)
     assert coords["residual_energy"] < 1e-10
+    assert "D_transferred" in coords and "D_sum" in coords and "D_teacher" in coords
 
 
 def test_opd_patches():
@@ -219,8 +220,9 @@ def test_reproduce_tables_and_figures_end_to_end(tmp_path: Path):
     import reproduce_figures
     import reproduce_tables
 
-    tables = reproduce_tables.generate_all(ROOT / "data" / "paper_results.json", ROOT / "data" / "rebuttal_checks.json", tmp_path / "tables")
+    tables = reproduce_tables.generate_all(ROOT / "data" / "paper_results.json", ROOT / "data" / "generality_checks.json", tmp_path / "tables")
     assert len(tables) == 9
+    assert (tmp_path / "tables" / "tab_gen_margin.tex").is_file()
     t1 = (tmp_path / "tables" / "tab_main_stage.tex").read_text()
     t2 = (tmp_path / "tables" / "tab_composition.tex").read_text()
     assert r"\textbf{21.8}" in t1 and r"\textbf{21.1}" in t1

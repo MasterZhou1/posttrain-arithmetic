@@ -8,7 +8,7 @@ Examples:
   # Anchored weight average A_K = S_t + 0.5*u_t + 0.5*Delta
   python scripts/apply_merge.py --op average --anchor S_t --recipient R_t --source-anchor S_s --source-endpoint R_s --out avg/
 
-  # General (a, b) composition S_t + a*u_t + b*Delta (Table 2)
+  # General (a, b) composition S_t + a*u_t + b*Delta (Table 3)
   python scripts/apply_merge.py --op compose --anchor S_t --recipient R_t --source-anchor S_s --source-endpoint R_s --a 0.5 --b 1.0 --out comp/
 
   # TIES merging of u_t and Delta on S_t (density 0.2)

@@ -1,9 +1,9 @@
-"""Strict math and code verification scorers (Section 3.1, Appendix A, Appendix K).
+"""Strict math and code verification scorers (Section 3.1, Section 6.3, Appendix A).
 
 * Math: strict ``math-verify`` boxed/expression verification with ``no_fallback``
   and a POSIX deadline guard (used identically in RLVR training and evaluation).
 * Code: binary unit-test verification built on ``verl``'s ``prime_code`` sandbox
-  pinned to ``fork`` multiprocessing (Appendix K cross-domain code RLVR).
+  pinned to ``fork`` multiprocessing (Section 6.3 cross-domain code RLVR).
 """
 
 from __future__ import annotations
@@ -106,7 +106,7 @@ def score_code_response(
     *,
     timeout_seconds: int = CODE_TEST_TIMEOUT_SECONDS,
 ) -> dict[str, float]:
-    """Binary unit-test code reward using ``verl``'s ``prime_code`` sandbox (Appendix K)."""
+    """Binary unit-test code reward using ``verl``'s ``prime_code`` sandbox (Section 6.3)."""
     from verl.utils.reward_score.prime_code.utils import _temp_run
 
     tests = ground_truth if isinstance(ground_truth, dict) else json.loads(ground_truth)

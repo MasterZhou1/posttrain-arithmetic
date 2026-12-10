@@ -1,4 +1,4 @@
-"""Clean ``verl==0.8.0`` command builders for the paper's training protocols (Table 3, Appendix A & K).
+"""Clean ``verl==0.8.0`` command builders for the paper's training protocols (Table 9, Section 6.3, Appendix A).
 
 All recipes use standard public Hugging Face models (``Qwen/Qwen3-0.6B``,
 ``Qwen/Qwen3-1.7B``, ``Qwen/Qwen3-8B``), reasoning mode disabled
@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class ProtocolConfig:
-    """Hyperparameters for Protocol 1 and Protocol 2 (Table 3)."""
+    """Hyperparameters for Protocol 1 and Protocol 2 (Table 9)."""
 
     name: str
     prompt_batch_size: int

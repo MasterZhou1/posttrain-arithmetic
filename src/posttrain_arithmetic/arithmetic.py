@@ -1,4 +1,4 @@
-"""Checkpoint arithmetic and structural controls (Sections 3.2, 4.1, 4.2, 5.1, Appendix I).
+"""Checkpoint arithmetic and structural controls (Sections 3.2, 4.1, 4.2, 5.1, 6.3, Appendix H).
 
 All operations accumulate updates in FP32 and cast back to the target checkpoint's
 storage precision (typically BF16), respecting tied input/output embeddings when
@@ -32,7 +32,7 @@ def project_lowrank_energy(
     delta: torch.Tensor, energy_threshold: float = 0.90
 ) -> tuple[torch.Tensor, dict[str, Any]]:
     """Project a 2D+ weight update onto the leading singular directions capturing
-    ``energy_threshold`` of squared singular values (Appendix I).
+    ``energy_threshold`` of squared singular values (Appendix H).
 
     1D parameters (e.g., LayerNorm scales or biases) are returned unchanged.
     """
@@ -129,7 +129,7 @@ def own_direction_extension(
     alpha: float,
     target_dtype: torch.dtype | None = None,
 ) -> dict[str, torch.Tensor]:
-    """Extend ``recipient`` along its own update by norm ``alpha * ||source_update||`` (Table 4)."""
+    """Extend ``recipient`` along its own update by norm ``alpha * ||source_update||`` (Table 10)."""
     own_sq = sum(float(t.to(torch.float64).square().sum().item()) for t in own_update.values())
     src_sq = sum(float(t.to(torch.float64).square().sum().item()) for t in source_update.values())
     if own_sq == 0.0:
@@ -150,7 +150,7 @@ def two_run_soup(
     weight_a: float = 0.5,
     target_dtype: torch.dtype | None = None,
 ) -> dict[str, torch.Tensor]:
-    """Direct checkpoint average ``w * R_a[K] + (1 - w) * R_b[K]`` (Appendix K)."""
+    """Direct checkpoint average ``w * R_a[K] + (1 - w) * R_b[K]`` (Section 6.3)."""
     weight_b = 1.0 - weight_a
     out: dict[str, torch.Tensor] = {}
     for name, ta in ckpt_a.items():

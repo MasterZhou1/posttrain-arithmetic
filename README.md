@@ -17,7 +17,7 @@
 
 ## Main Findings
 
-**1. Post-training updates carry their teacher's problem-level signature, but direct addition flips from helpful to harmful as the recipient matures.** Across a 3×3 student-by-teacher OPD matrix, the teacher accounts for 96%–98% of endpoint variance, and porting an update onto an independent lineage reproduces both gained and lost items of that teacher's distilled students. Along a recipient's RLVR trajectory, however, full-scale addition drops monotonically and degrades every mature 0.6B, 1.7B, and 8B recipient (including at fixed teacher margin across three independent lineages per size). Scaling down $\alpha \in \{0.25, 0.5\}$ and own-direction controls rule out simple overshooting, whereas halving the recipient's own update restores large positive gains in every mature 1.7B and 8B pair (interaction $I(1)$ from −6.2 to −15.1 pp).
+**1. Post-training updates carry their teacher's problem-level signature, but direct addition flips from helpful to harmful as the recipient matures.** Across a 3×3 student-by-teacher OPD matrix, the teacher accounts for 96%–98% of endpoint variance, and transferring an update onto an independent lineage reproduces both gained and lost items of that teacher's distilled students. Along a recipient's RLVR trajectory, however, full-scale addition drops monotonically and degrades every mature 0.6B, 1.7B, and 8B recipient (including at fixed teacher margin across three independent lineages per size). Scaling down $\alpha \in \{0.25, 0.5\}$ and own-direction controls rule out simple overshooting, whereas halving the recipient's own update restores large positive gains in every mature 1.7B and 8B pair (interaction $I(1)$ from −6.2 to −15.1 pp).
 
 <p align="center"><img src="assets/fig2_state.png" width="92%" alt="Recipient-dependent sign reversal and controls"></p>
 
@@ -100,14 +100,14 @@ pip install -e ".[train]"
 
 | Paper Component | Implementation / Data |
 |---|---|
-| Checkpoint arithmetic, $(a,b)$ composition, $A_K$, $H_K$, own-direction extension, two-run soup, SVD-90 / sign-shuffle / negation controls (Sec. 3.2, 4.1–4.2, 5.1, App. I, K) | [`src/posttrain_arithmetic/arithmetic.py`](src/posttrain_arithmetic/arithmetic.py), [`scripts/apply_merge.py`](scripts/apply_merge.py) |
-| TIES merging on FP32 updates anchored at $S_t$ (Sec. 5.2, App. H) | [`src/posttrain_arithmetic/ties.py`](src/posttrain_arithmetic/ties.py) |
-| Four-stratum decomposition, Proposition 1 identities, paired & cluster bootstrap, fixed-margin OLS, `pass@k` & unbiased $p_x(1-p_x)$ (Sec. 3.3, App. I, K) | [`src/posttrain_arithmetic/strata.py`](src/posttrain_arithmetic/strata.py), [`scripts/analyze_strata.py`](scripts/analyze_strata.py) |
-| Parameter-space geometry: $P_{\mathrm{eff}}/N$, RMS, embedding share, per-layer cosines, 3-vector basis coordinates & distances (App. I) | [`src/posttrain_arithmetic/geometry.py`](src/posttrain_arithmetic/geometry.py), [`scripts/analyze_geometry.py`](scripts/analyze_geometry.py) |
-| Strict `math-verify` scorer & binary code unit-test reward (Sec. 3.1, App. K) | [`src/posttrain_arithmetic/scoring.py`](src/posttrain_arithmetic/scoring.py) |
-| `verl==0.8.0` OPD current-batch normalization & positive-only / matched-random signal patches (App. A, F, I) | [`src/posttrain_arithmetic/opd_patches.py`](src/posttrain_arithmetic/opd_patches.py) |
-| Clean `verl==0.8.0` SFT / RLVR / OPD / Code-RLVR training recipes (Table 3, App. A, K) | [`src/posttrain_arithmetic/recipes.py`](src/posttrain_arithmetic/recipes.py), [`scripts/run_verl_recipe.py`](scripts/run_verl_recipe.py) |
-| Sanitized aggregate results (~460 KB total) | [`data/paper_results.json`](data/paper_results.json), [`data/rebuttal_checks.json`](data/rebuttal_checks.json) ([`DATA_SCHEMA.md`](data/DATA_SCHEMA.md)) |
+| Checkpoint arithmetic, $(a,b)$ composition, $A_K$, $H_K$, own-direction extension, two-run soup, SVD-90 / sign-shuffle / negation controls (Sec. 3.2, 4.1–4.2, 5.1, 6.3, App. H) | [`src/posttrain_arithmetic/arithmetic.py`](src/posttrain_arithmetic/arithmetic.py), [`scripts/apply_merge.py`](scripts/apply_merge.py) |
+| TIES merging on FP32 updates anchored at $S_t$ (Sec. 5.2, App. A) | [`src/posttrain_arithmetic/ties.py`](src/posttrain_arithmetic/ties.py) |
+| Four-stratum decomposition, Proposition 1 identities, paired & cluster bootstrap, fixed-margin OLS, `pass@k` & unbiased $p_x(1-p_x)$ (Sec. 3.3, 6.1–6.2, App. H) | [`src/posttrain_arithmetic/strata.py`](src/posttrain_arithmetic/strata.py), [`scripts/analyze_strata.py`](scripts/analyze_strata.py) |
+| Parameter-space geometry: $P_{\mathrm{eff}}/N$, RMS, embedding share, per-layer cosines, 3-vector basis coordinates & distances (App. H) | [`src/posttrain_arithmetic/geometry.py`](src/posttrain_arithmetic/geometry.py), [`scripts/analyze_geometry.py`](scripts/analyze_geometry.py) |
+| Strict `math-verify` scorer & binary code unit-test reward (Sec. 3.1, 6.3) | [`src/posttrain_arithmetic/scoring.py`](src/posttrain_arithmetic/scoring.py) |
+| `verl==0.8.0` OPD current-batch normalization & positive-only / matched-random signal patches (App. A, F, H) | [`src/posttrain_arithmetic/opd_patches.py`](src/posttrain_arithmetic/opd_patches.py) |
+| Clean `verl==0.8.0` SFT / RLVR / OPD / Code-RLVR training recipes (Sec. 6.3, Table 9, App. A) | [`src/posttrain_arithmetic/recipes.py`](src/posttrain_arithmetic/recipes.py), [`scripts/run_verl_recipe.py`](scripts/run_verl_recipe.py) |
+| Sanitized aggregate results (~460 KB total) | [`data/paper_results.json`](data/paper_results.json), [`data/generality_checks.json`](data/generality_checks.json) ([`DATA_SCHEMA.md`](data/DATA_SCHEMA.md)) |
 | Publication table & vector figure generators | [`scripts/reproduce_tables.py`](scripts/reproduce_tables.py), [`scripts/reproduce_figures.py`](scripts/reproduce_figures.py) |
 
 ## Citation
