@@ -6,6 +6,7 @@
 
 <sup>1</sup>Duke University · <sup>2</sup>George Washington University
 
+[![arXiv](https://img.shields.io/badge/arXiv-2612.17722-b31b1b.svg)](https://arxiv.org/abs/2612.17722)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg)](pyproject.toml)
 
@@ -114,11 +115,14 @@ pip install -e ".[train]"
 
 ```bibtex
 @article{zhou2026posttrainarithmetic,
-  title   = {The Arithmetic of LLM Post-Training: Merging and Distillation on a Moving Recipient},
-  author  = {Zhou, Yufa and Li, Yu},
-  journal = {arXiv preprint},
-  year    = {2026},
-  url     = {https://github.com/MasterZhou1/posttrain-arithmetic}
+  title         = {The Arithmetic of LLM Post-Training: Merging and Distillation on a Moving Recipient},
+  author        = {Zhou, Yufa and Li, Yu},
+  journal       = {arXiv preprint arXiv:2612.17722},
+  year          = {2026},
+  eprint        = {2612.17722},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2612.17722}
 }
 ```
 

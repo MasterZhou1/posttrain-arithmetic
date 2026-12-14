@@ -21,6 +21,7 @@ dependencies = [
 ]
 
 [project.urls]
+Paper = "https://arxiv.org/abs/2612.17722"
 Repository = "https://github.com/MasterZhou1/posttrain-arithmetic"
 
 [project.optional-dependencies]
