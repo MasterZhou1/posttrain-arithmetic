@@ -10,9 +10,12 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg)](pyproject.toml)
 
+*ICLR 2027*
 </div>
 
 <p align="center"><img src="assets/fig1_teaser.png" width="90%" alt="Transfer of an RLVR update onto a moving peer lineage"></p>
+
+
 
 **TL;DR.** Post-training pipelines chain SFT, RLVR, and on-policy distillation (OPD), yet how a fixed update learned along one lineage composes with a peer model advancing along its own RLVR trajectory has remained open. Across Qwen3 models from 0.6B to 8B parameters, RLVR and OPD updates transfer their teacher's problem-level signature cleanly to early checkpoints, but direct addition turns harmful on mature recipients as the recipient's retained own update suppresses further gains. Once direct addition flips sign, zero-cost weight averaging overtakes same-size peer distillation and matches or exceeds TIES merging across 0.6B, 1.7B, and 8B models—because peer distillation continuously forfeits recipient-only problems that weight averaging preserves.
 
